@@ -1,9 +1,6 @@
-file_path = 'texts/petrov.txt'
-
 import re
 import matplotlib.pyplot as plt
 from collections import Counter
-from typing import List, Tuple, Optional
 import os
 
 class TextAnalyzer:
@@ -30,7 +27,8 @@ class TextAnalyzer:
             'александр иванович', 'лейтенант', 'лейтенанта', 'шмидт', 'шмидта', 'виктор', 'михайлович', 'отца', 
             'федора', 'елена', 'станиславовна', 'году', 'года', 'где', 'есть', 'они', 'ему', 'вам', 'вас', 'нет', 'даже', 'стал', 
             'там', 'сейчас', 'речь', 'идет', 'тут', 'имеется', 'виду', 'него', 'авторы', 'романа', 'кто', 'эрнест', 'павлович', 
-            'клавдия', 'ивановна', 'паша', 'эмильевич', 'себе', 'себя', 
+            'клавдия', 'ивановна', 'паша', 'эмильевич', 'себе', 'себя', 'балаганов', 'паниковский', 'корейко', 'александр', 'иванович', 'адам',
+            'казимирович', 
 
             'в', 'во', 'без', 'безо', 'близ', 'вместо', 'вне', 'для', 'до', 'за', 'из', 'изо',
             'из-за', 'из-под', 'к', 'ко', 'кроме', 'между', 'на', 'над', 'надо', 'о', 'об', 'обо',
@@ -62,7 +60,7 @@ class TextAnalyzer:
 
         }
     
-    def load_text(self) -> str:
+    def load_text(self):
 
         try:
             with open(self.file_path, 'r', encoding='windows-1251') as file:
@@ -74,7 +72,7 @@ class TextAnalyzer:
             print(f"Ошибка загрузки файла: {e}")
             return ""
     
-    def preprocess(self, remove_stopwords: bool = True) -> List[str]:
+    def preprocess(self, remove_stopwords: bool = True):
         if not self.text:
             self.load_text()
         
@@ -97,19 +95,19 @@ class TextAnalyzer:
     
 
 
-    def get_unigrams(self, top_n: int = 20) -> List[Tuple[str, int]]:
+    def get_unigrams(self, top_n: int = 20): # -> List[Tuple[str, int]]
         
         unigram_counts = Counter(self.tokens)
         return unigram_counts.most_common(top_n)
     
-    def get_bigrams(self, top_n: int = 20) -> List[Tuple[Tuple[str, str], int]]:
+    def get_bigrams(self, top_n: int = 20): #-> List[Tuple[Tuple[str, str], int]]
         
         bigrams = [(self.tokens[i], self.tokens[i+1]) 
                    for i in range(len(self.tokens) - 1)]
         bigram_counts = Counter(bigrams)
         return bigram_counts.most_common(top_n)
     
-    def get_trigrams(self, top_n: int = 20) -> List[Tuple[Tuple[str, str, str], int]]:
+    def get_trigrams(self, top_n: int = 20): #-> List[Tuple[Tuple[str, str, str], int]]
         
         trigrams = [(self.tokens[i], self.tokens[i+1], self.tokens[i+2]) 
                     for i in range(len(self.tokens) - 2)]
@@ -117,7 +115,7 @@ class TextAnalyzer:
         return trigram_counts.most_common(top_n)
     
     
-    def visualize_unigrams(self, top_n: int = 20, save_path: Optional[str] = None):
+    def visualize_unigrams(self, top_n: int = 20, save_path = None):
         
         unigrams = self.get_unigrams(top_n)
         words = [word for word, _ in unigrams]
@@ -139,7 +137,7 @@ class TextAnalyzer:
 
 
     
-    def visualize_bigrams(self, top_n: int = 20, save_path: Optional[str] = None):
+    def visualize_bigrams(self, top_n: int = 20, save_path = None):
         
         bigrams = self.get_bigrams(top_n)
         bigram_texts = [f"{w1} {w2}" for (w1, w2), _ in bigrams]
@@ -160,7 +158,7 @@ class TextAnalyzer:
         plt.show()
 
 
-    def visualize_trigrams(self, top_n: int = 20, save_path: Optional[str] = None):
+    def visualize_trigrams(self, top_n: int = 20, save_path = None):
         
         trigrams = self.get_trigrams(top_n)
         trigram_texts = [f"{w1} {w2} {w3}" for (w1, w2, w3), _ in trigrams]
@@ -199,7 +197,6 @@ class TextAnalyzer:
         for i, ((w1, w2), count) in enumerate(bigrams, 1):
             print(f"  {i:2}. '{w1} {w2}' - {count} раз")
         
-        # Триграммы
         print("\n Топ-10 триграмм (троек слов):")
         trigrams = self.get_trigrams(10)
         for i, ((w1, w2, w3), count) in enumerate(trigrams, 1):
@@ -210,7 +207,7 @@ class TextAnalyzer:
 
 def main():
     
-    file_path = 'texts/petrov.txt'
+    file_path = 'texts/petrov.txt' # здесь можно поменять путь файла
     
     analyzer = TextAnalyzer(file_path, language='russian')
     

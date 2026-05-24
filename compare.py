@@ -2,57 +2,37 @@ import matplotlib.pyplot as plt
 import numpy as np
 from collections import Counter
 from analyse import TextAnalyzer
-from typing import List, Dict, Tuple
 import os
 
 class MultiTextComparator:
-    """Класс для сравнения двух авторов по нескольким их произведениям"""
     
-    def __init__(self, author1_files: List[str], author2_files: List[str], 
-                 author1_name: str, author2_name: str):
-        """
-        Инициализация с несколькими файлами для каждого автора
-        
-        Args:
-            author1_files: список путей к файлам первого автора
-            author2_files: список путей к файлам второго автора
-            author1_name: имя первого автора
-            author2_name: имя второго автора
-        """
+    def __init__(self, author1_files, author2_files, author1_name, author2_name):
+
         self.author1_files = author1_files
         self.author2_files = author2_files
         self.author1_name = author1_name
         self.author2_name = author2_name
         
-        # Для хранения объединенных токенов
         self.tokens1 = []
         self.tokens2 = []
         
-        # Для хранения статистики по каждому файлу
         self.files_stats1 = []
         self.files_stats2 = []
     
-    def load_and_merge_authors(self) -> Tuple[List[str], List[str]]:
-        """
-        Загрузка и объединение всех произведений каждого автора
-        
-        Returns:
-            (tokens1, tokens2) - объединенные списки токенов для каждого автора
-        """
+    def load_and_merge_authors(self): #-> Tuple[List[str], List[str]]
+
         print(f"\n{'='*60}")
-        print(f"ЗАГРУЗКА ПРОИЗВЕДЕНИЙ")
+        print(f"Загрузка произведений")
         print(f"{'='*60}")
         
-        # Загружаем произведения первого автора
-        print(f"\n📚 {self.author1_name}:")
+        print(f"\n {self.author1_name}:")
         all_tokens1 = []
         for file_path in self.author1_files:
             analyzer = TextAnalyzer(file_path)
             analyzer.load_text()
             tokens = analyzer.preprocess(remove_stopwords=True)
-            all_tokens1.extend(tokens)  # Объединяем токены
+            all_tokens1.extend(tokens)  
             
-            # Сохраняем статистику
             filename = os.path.basename(file_path)
             self.files_stats1.append({
                 'file': filename,
@@ -61,8 +41,7 @@ class MultiTextComparator:
             })
             print(f"  • {filename}: {len(tokens)} токенов, {len(Counter(tokens))} уникальных слов")
         
-        # Загружаем произведения второго автора
-        print(f"\n📚 {self.author2_name}:")
+        print(f"\n {self.author2_name}:")
         all_tokens2 = []
         for file_path in self.author2_files:
             analyzer = TextAnalyzer(file_path)
@@ -81,9 +60,8 @@ class MultiTextComparator:
         self.tokens1 = all_tokens1
         self.tokens2 = all_tokens2
         
-        # Общая статистика
         print(f"\n{'='*60}")
-        print(f"ОБЩАЯ СТАТИСТИКА ПО АВТОРАМ")
+        print(f"Общая статистика по авторам")
         print(f"{'='*60}")
         print(f"\n{self.author1_name}:")
         print(f"  • Всего произведений: {len(self.author1_files)}")
@@ -97,8 +75,8 @@ class MultiTextComparator:
         
         return self.tokens1, self.tokens2
     
-    def get_merged_unigrams(self, top_n: int = 20) -> Tuple[Dict, Dict]:
-        """Получение униграмм для объединенных корпусов"""
+    def get_merged_unigrams(self, top_n: int = 20): #-> Tuple[Dict, Dict]
+
         counter1 = Counter(self.tokens1)
         counter2 = Counter(self.tokens2)
         
@@ -107,9 +85,9 @@ class MultiTextComparator:
         
         return unigrams1, unigrams2
     
-    def get_merged_bigrams(self, top_n: int = 20) -> Tuple[Dict, Dict]:
-        """Получение биграмм для объединенных корпусов"""
-        # Создаем биграммы
+    def get_merged_bigrams(self, top_n: int = 20): #-> Tuple[Dict, Dict]
+
+
         bigrams1 = [(self.tokens1[i], self.tokens1[i+1]) 
                     for i in range(len(self.tokens1) - 1)]
         bigrams2 = [(self.tokens2[i], self.tokens2[i+1]) 
@@ -118,31 +96,25 @@ class MultiTextComparator:
         counter1 = Counter(bigrams1)
         counter2 = Counter(bigrams2)
         
-        # Преобразуем в строки для удобства
         bigrams1_str = {f"{w1} {w2}": count for (w1, w2), count in counter1.most_common(top_n)}
         bigrams2_str = {f"{w1} {w2}": count for (w1, w2), count in counter2.most_common(top_n)}
         
         return bigrams1_str, bigrams2_str
     
     def compare_unigrams(self, top_n: int = 15):
-        """Сравнение топ-униграмм двух авторов (по объединенным корпусам)"""
         unigrams1, unigrams2 = self.get_merged_unigrams(top_n)
         
-        # Собираем все уникальные слова
         all_words = set(unigrams1.keys()) | set(unigrams2.keys())
         
-        # Создаем данные для графика
         words = list(all_words)
         counts1 = [unigrams1.get(word, 0) for word in words]
         counts2 = [unigrams2.get(word, 0) for word in words]
         
-        # Сортируем по суммарной частоте
         sorted_indices = np.argsort([counts1[i] + counts2[i] for i in range(len(words))])[::-1]
         words = [words[i] for i in sorted_indices[:top_n]]
         counts1 = [counts1[i] for i in sorted_indices[:top_n]]
         counts2 = [counts2[i] for i in sorted_indices[:top_n]]
         
-        # Визуализация
         x = np.arange(len(words))
         width = 0.35
         
@@ -168,24 +140,20 @@ class MultiTextComparator:
         return words, counts1, counts2
     
     def compare_bigrams(self, top_n: int = 15):
-        """Сравнение топ-биграмм двух авторов"""
+        
         bigrams1, bigrams2 = self.get_merged_bigrams(top_n)
         
-        # Собираем все уникальные биграммы
         all_bigrams = set(bigrams1.keys()) | set(bigrams2.keys())
         
-        # Создаем данные для графика
         bigram_list = list(all_bigrams)
         counts1 = [bigrams1.get(bigram, 0) for bigram in bigram_list]
         counts2 = [bigrams2.get(bigram, 0) for bigram in bigram_list]
         
-        # Сортируем
         sorted_indices = np.argsort([counts1[i] + counts2[i] for i in range(len(bigram_list))])[::-1]
         bigram_list = [bigram_list[i] for i in sorted_indices[:top_n]]
         counts1 = [counts1[i] for i in sorted_indices[:top_n]]
         counts2 = [counts2[i] for i in sorted_indices[:top_n]]
         
-        # Горизонтальная гистограмма
         y = np.arange(len(bigram_list))
         height = 0.35
         
@@ -211,10 +179,7 @@ class MultiTextComparator:
         return bigram_list, counts1, counts2
     
     def find_characteristic_words(self, top_n: int = 15):
-        """
-        Нахождение слов, характерных для каждого автора
-        (с учетом нормализации по объему корпуса)
-        """
+
         print("\n" + "="*60)
         print(f"ХАРАКТЕРНЫЕ СЛОВА ДЛЯ КАЖДОГО АВТОРА")
         print("="*60)
@@ -225,11 +190,9 @@ class MultiTextComparator:
         total1 = len(self.tokens1)
         total2 = len(self.tokens2)
         
-        # Нормируем частоты
         norm1 = {word: count/total1 for word, count in counter1.items()}
         norm2 = {word: count/total2 for word, count in counter2.items()}
         
-        # Находим слова, уникальные для каждого автора
         unique_to_1 = {}
         unique_to_2 = {}
         
